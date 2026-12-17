@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#121316">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Databricks DE Associate 2026 — Exam Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #111216;
+      --bg-raised: #181a20;
+      --bg-card: #1f222a;
+      --bg-code: #0d0e12;
+      --line: #2c303a;
+      --ink: #ecebe6;
+      --ink-dim: #9ca0ab;
+      --ink-faint: #676b76;
+      --amber: #e29d3f;
+      --amber-bg: rgba(226, 157, 63, 0.14);
+      --good: #4ec28c;
+      --good-bg: rgba(78, 194, 140, 0.14);
+      --bad: #e0634f;
+      --bad-bg: rgba(224, 99, 79, 0.14);
+      --blue: #5fa8f5;
+      --blue-bg: rgba(95, 168, 245, 0.14);
+      --mono: 'IBM Plex Mono', monospace;
+      --serif: 'Fraunces', serif;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    /* ---------- Top App Bar ---------- */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(17, 18, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--amber); flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(226, 157, 63, 0.6);
+    }
+    .brand-title {
+      font-family: var(--serif); font-weight: 600; font-size: 16px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .nav-tabs {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: var(--bg-raised); border: 1px solid var(--line);
+      color: var(--ink-dim); font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+      padding: 7px 12px; border-radius: 8px; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+      transition: all .15s;
+    }
+    .tab-btn.active {
+      background: var(--amber-bg); border-color: var(--amber); color: var(--amber);
+    }
+    .badge {
+      font-family: var(--mono); font-size: 10.5px;
+      padding: 1px 6px; border-radius: 99px;
+      background: var(--bad-bg); color: var(--bad);
+    }
+
+    /* ---------- Main Layout ---------- */
+    main {
+      max-width: 820px; margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+    .hidden { display: none !important; }
+
+    /* ---------- Cards & Controls ---------- */
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 20px; margin-bottom: 16px;
+    }
+    .panel h2 {
+      font-family: var(--serif); font-size: 21px; margin: 0 0 8px; font-weight: 600;
+    }
+    .panel p {
+      color: var(--ink-dim); font-size: 14px; line-height: 1.6; margin: 0 0 14px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      font-family: var(--sans); cursor: pointer; border: 1px solid var(--line);
+      background: var(--bg-raised); color: var(--ink); transition: all .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--amber); color: #121316; border-color: var(--amber);
+    }
+    .btn-primary:hover:not(:disabled) { background: #efad52; color: #121316; }
+    .btn-danger {
+      background: var(--bad-bg); color: var(--bad); border-color: rgba(224,99,79,0.4);
+    }
+    .btn-good {
+      background: var(--good-bg); color: var(--good); border-color: rgba(78,194,140,0.4);
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* ---------- Stats Grid ---------- */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px; margin: 14px 0;
+    }
+    .stat-box {
+      background: var(--bg-raised); border: 1px solid var(--line);
+      border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .stat-val { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--ink); }
+    .stat-val.good { color: var(--good); }
+    .stat-val.bad { color: var(--bad); }
+    .stat-val.amber { color: var(--amber); }
+    .stat-lbl { font-size: 11.5px; color: var(--ink-dim); margin-top: 4px; }
+
+    /* ---------- Exam Header Bar ---------- */
+    .exam-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--bg-raised); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+    }
+    .timer {
+      font-family: var(--mono); font-size: 16px; font-weight: 600;
+      color: var(--amber); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .timer.urgent { color: var(--bad); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+    .exam-meta { font-family: var(--mono); font-size: 12.5px; color: var(--ink-dim); }
+
+    /* ---------- Question Card ---------- */
+    .q-card {
+      background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 22px 20px; position: relative;
+    }
+    .q-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .q-badge {
+      font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+      background: var(--amber-bg); color: var(--amber);
+      padding: 4px 9px; border-radius: 5px; font-weight: 600;
+    }
+    .q-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-family: var(--mono); font-size: 10.5px; color: var(--ink-dim);
+      border: 1px solid var(--line); padding: 2px 8px; border-radius: 99px;
+    }
+    .flag-btn {
+      background: transparent; border: 1px solid var(--line); color: var(--ink-dim);
+      font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .flag-btn.flagged {
+      background: var(--amber-bg); border-color: var(--amber); color: var(--amber);
+    }
+
+    .q-text {
+      font-size: 16px; line-height: 1.6; color: var(--ink);
+      margin-bottom: 18px; word-break: break-word;
+    }
+    .q-text pre, .opt-txt pre, .opt-expl pre {
+      background: var(--bg-code); border: 1px solid var(--line);
+      border-radius: 8px; padding: 12px; overflow-x: auto;
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+      margin: 10px 0; color: #e2e6f0;
+    }
+    .q-text code, .opt-txt code, .opt-expl code {
+      font-family: var(--mono); font-size: 0.88em;
+      background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 4px;
+    }
+    .q-text pre code, .opt-txt pre code { background: none; padding: 0; font-size: inherit; }
+
+    /* ---------- Options ---------- */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 13px 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--bg-raised);
+      cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .opt:hover:not(.locked) { border-color: var(--amber); }
+    .opt-letter {
+      font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+      width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line); color: var(--ink-dim); margin-top: 1px;
+    }
+    .opt-body { flex: 1; min-width: 0; }
+    .opt-txt { font-size: 14.5px; line-height: 1.55; color: var(--ink); word-break: break-word; }
+    .opt-expl {
+      display: none; font-size: 13px; line-height: 1.55; color: var(--ink-dim);
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+
+    .opt.selected { border-color: var(--blue); background: var(--blue-bg); }
+    .opt.selected .opt-letter { background: var(--blue); color: #0b111a; border-color: var(--blue); }
+
+    .opt.correct { border-color: var(--good); background: var(--good-bg); }
+    .opt.correct .opt-letter { background: var(--good); color: #0a140f; border-color: var(--good); }
+
+    .opt.incorrect { border-color: var(--bad); background: var(--bad-bg); }
+    .opt.incorrect .opt-letter { background: var(--bad); color: #190b08; border-color: var(--bad); }
+
+    .opt.dimmed { opacity: 0.55; }
+    .opt.locked { cursor: default; }
+    .opt.show-expl .opt-expl { display: block; }
+
+    /* ---------- Question Navigator Grid ---------- */
+    .q-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px; margin-top: 14px;
+    }
+    .q-dot {
+      height: 36px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--bg-raised); color: var(--ink-dim);
+      font-family: var(--mono); font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .q-dot.current { border-color: var(--amber); color: var(--amber); font-weight: 700; }
+    .q-dot.answered { background: var(--blue-bg); border-color: rgba(95,168,245,0.5); color: var(--blue); }
+    .q-dot.flagged::after {
+      content: ''; position: absolute; top: 3px; right: 3px;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--amber);
+    }
+
+    /* ---------- Study Filter Bar ---------- */
+    .filter-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    select, input[type="text"] {
+      background: var(--bg-raised); border: 1px solid var(--line);
+      color: var(--ink); padding: 9px 12px; border-radius: 8px;
+      font-size: 13.5px; font-family: var(--sans); flex: 1; min-width: 140px;
+    }
+    select:focus, input[type="text"]:focus { outline: none; border-color: var(--amber); }
+
+    /* ---------- Section Breakdown Bar ---------- */
+    .sec-row { margin-bottom: 12px; }
+    .sec-row-head {
+      display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 8px; border-radius: 99px; background: var(--bg-raised); overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .3s; }
+
+    /* ---------- Bottom Fixed Action Bar (Mobile friendly) ---------- */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: rgba(17, 18, 22, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .bottom-nav-inner {
+      max-width: 820px; width: 100%; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    /* ---------- Mistakes List ---------- */
+    .mistake-item {
+      background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 18px; margin-bottom: 14px;
+    }
+    .mistake-actions {
+      display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;
+    }
+
+    #loader {
+      text-align: center; padding: 48px 20px; color: var(--ink-dim);
+    }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid var(--line);
+      border-top-color: var(--amber); border-radius: 50%;
+      animation: spin .8s linear infinite; margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 560px) {
+      .brand-title { font-size: 14.5px; }
+      .tab-btn { padding: 6px 10px; font-size: 12px; }
+      .q-card { padding: 18px 14px; }
+      .q-text { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <div class="brand-title">Databricks DE 2026</div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-view="exam">Esame</button>
+    <button class="tab-btn" data-view="study">Studio</button>
+    <button class="tab-btn" data-view="mistakes">Errori <span class="badge" id="mistakeCountBadge">0</span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- LOADER / FALLBACK -->
+  <section id="loader">
+    <div class="spinner"></div>
+    <div id="loaderMsg">Caricamento dei 36 file di domande da <code>./questions/</code>...</div>
+    <div id="localFallback" class="hidden" style="margin-top:20px;">
+      <p style="font-size:13.5px; max-width:460px; margin:0 auto 14px;">
+        Non è stato possibile caricare automaticamente i file JSON (succede se apri <code>index.html</code> direttamente dal PC senza server o GitHub Pages). Seleziona i file <code>.json</code> manualmente:
+      </p>
+      <button class="btn btn-primary" id="manualPickBtn">Seleziona file .json</button>
+      <input type="file" id="manualFileInput" accept=".json,application/json" multiple class="hidden">
+    </div>
+  </section>
+
+  <!-- VIEW 1: EXAM SIMULATION -->
+  <section id="view-exam" class="hidden">
+    <!-- Start screen -->
+    <div id="exam-start" class="panel">
+      <h2>Simulazione Esame Reale</h2>
+      <p>
+        Estrae ogni volta <strong>45 domande casuali</strong> pesate esattamente sulle 7 sezioni ufficiali del programma Databricks Data Engineer Associate 2026, con <strong>timer da 90 minuti</strong>. Le risposte e le spiegazioni vengono mostrate solo alla consegna, come all'esame reale.
+      </p>
+      <div class="stats-grid" id="homeStats"></div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-primary" id="startExamBtn">▶ Avvia Simulazione (45 domande · 90 min)</button>
+        <button class="btn" id="startQuickExamBtn">⚡ Mini-Test (15 domande · 30 min)</button>
+      </div>
+    </div>
+
+    <!-- Active exam -->
+    <div id="exam-active" class="hidden">
+      <div class="exam-bar">
+        <div class="timer" id="examTimer">01:30:00</div>
+        <div class="exam-meta" id="examCounter">Domanda 1 / 45</div>
+        <div class="btn-row" style="gap:6px;">
+          <button class="btn btn-sm" id="toggleGridBtn">Griglia</button>
+          <button class="btn btn-sm btn-primary" id="submitExamBtn">Consegna</button>
+        </div>
+      </div>
+
+      <div id="examGridPanel" class="panel hidden" style="padding:14px;">
+        <div style="font-size:12.5px; color:var(--ink-dim); margin-bottom:6px;">
+          Tocca un numero per saltare alla domanda (blu = risposta data, pallino giallo = contrassegnata).
+        </div>
+        <div class="q-grid" id="examGrid"></div>
+      </div>
+
+      <div id="examQuestionHost"></div>
+    </div>
+
+    <!-- Exam results -->
+    <div id="exam-results" class="hidden">
+      <div class="panel">
+        <h2 id="resHeadline">Risultato Simulazione</h2>
+        <p id="resSubline"></p>
+        <div class="stats-grid" id="resStats"></div>
+        <h3 style="font-size:14px; margin:18px 0 10px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.06em;">Dettaglio per Sezione</h3>
+        <div id="resBreakdown"></div>
+        <div class="btn-row" style="margin-top:18px;">
+          <button class="btn btn-primary" id="newExamBtn">↻ Nuova Simulazione</button>
+          <button class="btn btn-danger" id="goMistakesBtn">Rivedi solo errori</button>
+        </div>
+      </div>
+      <div id="resReviewList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: STUDY MODE -->
+  <section id="view-study" class="hidden">
+    <div class="filter-bar">
+      <select id="studySectionFilter">
+        <option value="all">Tutte le sezioni</option>
+      </select>
+      <input type="text" id="studySearch" placeholder="Cerca testo o tag...">
+      <button class="btn btn-sm" id="shuffleStudyBtn" title="Mescola ordine domande">🔀 Mescola</button>
+      <button class="btn btn-sm btn-danger" id="resetStudyBtn">Reset</button>
+    </div>
+    <div id="studyMeta" class="exam-meta" style="margin-bottom:10px;"></div>
+    <div id="studyQuestionHost"></div>
+  </section>
+
+  <!-- VIEW 3: MISTAKES REVIEW -->
+  <section id="view-mistakes" class="hidden">
+    <div class="panel">
+      <h2>Ripasso Errori</h2>
+      <p id="mistakesIntro">Qui trovi tutte le domande a cui hai risposto in modo errato (sia in modalità Esame che in modalità Studio), con la tua risposta, quella corretta e tutte le spiegazioni.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" id="retryMistakesBtn">▶ Fai un quiz solo sugli errori</button>
+        <button class="btn btn-danger btn-sm" id="clearMistakesBtn">Svuota elenco errori</button>
+      </div>
+    </div>
+    <div id="mistakesList"></div>
+  </section>
+</main>
+
+<!-- Bottom Sticky Navigation -->
+<div class="bottom-nav hidden" id="bottomNav">
+  <div class="bottom-nav-inner">
+    <button class="btn btn-sm" id="prevBtn">← Precedente</button>
+    <span class="exam-meta" id="bottomStatus">1 / 45</span>
+    <button class="btn btn-sm btn-primary" id="nextBtn">Successiva →</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Exact 36 JSON files in ./questions/
+  const QUESTION_FILES = [
+    '1.json',
+    '2.1.json','2.2.json','2.3.json','2.4.json','2.5.json','2.6.json','2.7.json',
+    '3.1.json','3.2.json','3.3.json','3.4.json','3.5.json','3.6.json','3.7.json','3.8.json',
+    '4.1.json','4.2.json','4.3.json','4.4.json','4.5.json','4.6.json',
+    '5.1.json','5.2.json','5.3.json','5.4.json',
+    '6.1.json','6.2.json','6.3.json','6.4.json','6.5.json',
+    '7.1.json','7.2.json','7.3.json','7.4.json','7.5.json'
+  ];
+
+  const SECTION_NAMES = {
+    1: '1. Databricks Intelligence Platform',
+    2: '2. Data Ingestion & Loading',
+    3: '3. Data Transformation & Modeling',
+    4: '4. Working with Lakeflow Jobs',
+    5: '5. Implementing CI/CD',
+    6: '6. Troubleshooting & Optimization',
+    7: '7. Governance & Security'
+  };
+
+  // Official 2026 weights for 45 questions (sum = 45)
+  const EXAM_QUOTAS_45 = { 1: 3, 2: 9, 3: 10, 4: 7, 5: 4, 6: 5, 7: 7 };
+
+  const STORAGE_STUDY = 'dbx_de26_study_v2';
+  const STORAGE_MISTAKES = 'dbx_de26_mistakes_v2';
+
+  let allQuestions = [];
+  let studyProgress = loadJSON(STORAGE_STUDY, {});   // { id: { chosen, correct } }
+  let mistakes = loadJSON(STORAGE_MISTAKES, {});     // { id: { chosen, timestamp } }
+
+  // Current view state
+  let activeView = 'exam';
+  let studyFiltered = [];
+  let studyIdx = 0;
+
+  // Exam state
+  let exam = null; // { questions, answers, flagged, idx, secondsLeft, timerId, submitted }
+
+  // DOM refs
+  const $ = id => document.getElementById(id);
+  const loaderEl = $('loader');
+  const bottomNav = $('bottomNav');
+
+  function loadJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; }
+    catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Lightweight safe formatter for markdown code blocks, inline code, bold, and simple <p>/<code> tags
+  function formatRichText(raw) {
+    if (!raw) return '';
+    let text = String(raw)
+      .replace(/<\/?p>/gi, '\n')
+      .replace(/<code>([\s\S]*?)<\/code>/gi, '`$1`')
+      .replace(/<em>([\s\S]*?)<\/em>/gi, '*$1*');
+
+    const blocks = [];
+    text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+      const token = `@@CODEBLOCK_${blocks.length}@@`;
+      blocks.push(`<pre><code>${escapeHtml(code.trim())}</code></pre>`);
+      return token;
+    });
+
+    text = escapeHtml(text);
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/\n/g, '<br>');
+
+    blocks.forEach((html, i) => {
+      text = text.replace(`@@CODEBLOCK_${i}@@`, html);
+    });
+    return text.replace(/^(<br>)+|(<br>)+$/g, '');
+  }
+
+  function parseSection(fileName) {
+    const num = parseInt(fileName.split('.')[0], 10);
+    return isNaN(num) ? 1 : num;
+  }
+
+  function ingestFileData(fileName, json) {
+    const arr = Array.isArray(json) ? json : [json];
+    const sec = parseSection(fileName);
+    arr.forEach((q, idx) => {
+      const opts = (q.opciones || []).map((o, oi) => ({
+        text: o.texto_opcion || '',
+        correct: o.es_correcta === true,
+        expl: o.explicacion || '',
+        origIdx: oi
+      }));
+      allQuestions.push({
+        id: `${fileName}#${idx + 1}`,
+        fileName,
+        section: sec,
+        idxInFile: idx + 1,
+        question: q.pregunta || '',
+        tags: q.tags || [],
+        options: opts,
+        order: shuffle(opts.map((_, i) => i))
+      });
+    });
+  }
+
+  // Auto-load from ./questions/
+  async function autoLoadQuestions() {
+    const results = await Promise.all(
+      QUESTION_FILES.map(async file => {
+        try {
+          const res = await fetch(`./questions/${file}`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          return { file, data };
+        } catch {
+          return null;
+        }
+      })
+    );
+
+    const loaded = results.filter(Boolean);
+    if (!loaded.length) {
+      $('loaderMsg').textContent = 'Impossibile leggere ./questions/ automaticamente.';
+      $('localFallback').classList.remove('hidden');
+      return;
+    }
+
+    loaded.forEach(({ file, data }) => ingestFileData(file, data));
+    onDataReady();
+  }
+
+  // Manual file fallback for local file:// usage
+  $('manualPickBtn').addEventListener('click', () => $('manualFileInput').click());
+  $('manualFileInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    allQuestions = [];
+    for (const f of files) {
+      try {
+        const json = JSON.parse(await f.text());
+        ingestFileData(f.name, json);
+      } catch (err) { console.error(f.name, err); }
+    }
+    if (allQuestions.length) onDataReady();
+  });
+
+  function onDataReady() {
+    loaderEl.classList.add('hidden');
+    populateSectionFilter();
+    updateMistakeBadge();
+    renderHomeStats();
+    switchView('exam');
+  }
+
+  function populateSectionFilter() {
+    const sel = $('studySectionFilter');
+    sel.innerHTML = `<option value="all">Tutte le sezioni (${allQuestions.length})</option>`;
+    for (let s = 1; s <= 7; s++) {
+      const count = allQuestions.filter(q => q.section === s).length;
+      if (count) {
+        const opt = document.createElement('option');
+        opt.value = String(s);
+        opt.textContent = `${SECTION_NAMES[s]} (${count})`;
+        sel.appendChild(opt);
+      }
+    }
+  }
+
+  function updateMistakeBadge() {
+    const n = Object.keys(mistakes).filter(id => allQuestions.some(q => q.id === id)).length;
+    $('mistakeCountBadge').textContent = n;
+  }
+
+  function renderHomeStats() {
+    const total = allQuestions.length;
+    const answered = Object.keys(studyProgress).length;
+    const correct = Object.values(studyProgress).filter(p => p.correct).length;
+    const errCount = Object.keys(mistakes).length;
+    $('homeStats').innerHTML = `
+      <div class="stat-box"><div class="stat-val amber">${total}</div><div class="stat-lbl">Domande totali</div></div>
+      <div class="stat-box"><div class="stat-val good">${correct}</div><div class="stat-lbl">Corrette (Studio)</div></div>
+      <div class="stat-box"><div class="stat-val bad">${errCount}</div><div class="stat-lbl">Errori da ripassare</div></div>
+      <div class="stat-box"><div class="stat-val">${answered ? Math.round(correct/answered*100)+'%' : '—'}</div><div class="stat-lbl">Precisione Studio</div></div>
+    `;
+  }
+
+  // ---------- Navigation Tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  function switchView(view) {
+    activeView = view;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    ['exam', 'study', 'mistakes'].forEach(v => $(`view-${v}`).classList.toggle('hidden', v !== view));
+
+    if (view === 'exam') {
+      if (exam && !exam.submitted) {
+        bottomNav.classList.remove('hidden');
+        renderExamQuestion();
+      } else {
+        bottomNav.classList.add('hidden');
+        renderHomeStats();
+      }
+    } else if (view === 'study') {
+      applyStudyFilter(false);
+    } else if (view === 'mistakes') {
+      bottomNav.classList.add('hidden');
+      renderMistakesView();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- EXAM SIMULATION ----------
+  function buildWeightedExam(totalCount, customPool = null) {
+    if (customPool) {
+      return shuffle(customPool).slice(0, totalCount).map(q => ({
+        ...q, order: shuffle(q.options.map((_, i) => i))
+      }));
+    }
+
+    const picked = [];
+    const usedIds = new Set();
+    const scale = totalCount / 45;
+
+    for (let s = 1; s <= 7; s++) {
+      const target = Math.max(1, Math.round(EXAM_QUOTAS_45[s] * scale));
+      const pool = shuffle(allQuestions.filter(q => q.section === s));
+      pool.slice(0, target).forEach(q => {
+        if (picked.length < totalCount) {
+          picked.push({ ...q, order: shuffle(q.options.map((_, i) => i)) });
+          usedIds.add(q.id);
+        }
+      });
+    }
+
+    // Fill or trim to exact totalCount
+    if (picked.length < totalCount) {
+      const remaining = shuffle(allQuestions.filter(q => !usedIds.has(q.id)));
+      while (picked.length < totalCount && remaining.length) {
+        const q = remaining.pop();
+        picked.push({ ...q, order: shuffle(q.options.map((_, i) => i)) });
+      }
+    }
+    return shuffle(picked.slice(0, totalCount));
+  }
+
+  function startExam(totalCount, minutes, customPool = null) {
+    if (exam && exam.timerId) clearInterval(exam.timerId);
+    const questions = buildWeightedExam(totalCount, customPool);
+    if (!questions.length) return alert('Nessuna domanda disponibile.');
+
+    exam = {
+      questions,
+      answers: {},   // idx -> origIdx
+      flagged: {},   // idx -> bool
+      idx: 0,
+      secondsLeft: minutes * 60,
+      submitted: false,
+      timerId: null
+    };
+
+    $('exam-start').classList.add('hidden');
+    $('exam-results').classList.add('hidden');
+    $('exam-active').classList.remove('hidden');
+    $('examGridPanel').classList.add('hidden');
+    bottomNav.classList.remove('hidden');
+
+    updateTimerDisplay();
+    exam.timerId = setInterval(() => {
+      exam.secondsLeft--;
+      updateTimerDisplay();
+      if (exam.secondsLeft <= 0) {
+        clearInterval(exam.timerId);
+        finishExam(true);
+      }
+    }, 1000);
+
+    switchView('exam');
+    renderExamQuestion();
+  }
+
+  function updateTimerDisplay() {
+    if (!exam) return;
+    const s = Math.max(0, exam.secondsLeft);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const str = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    const el = $('examTimer');
+    el.textContent = `⏱ ${str}`;
+    el.classList.toggle('urgent', s <= 600);
+  }
+
+  function renderExamGrid() {
+    const grid = $('examGrid');
+    grid.innerHTML = '';
+    exam.questions.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.className = 'q-dot';
+      if (i === exam.idx) b.classList.add('current');
+      if (exam.answers[i] !== undefined) b.classList.add('answered');
+      if (exam.flagged[i]) b.classList.add('flagged');
+      b.textContent = i + 1;
+      b.addEventListener('click', () => {
+        exam.idx = i;
+        renderExamQuestion();
+        $('examGridPanel').classList.add('hidden');
+        window.scrollTo(0, 0);
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function renderExamQuestion() {
+    const q = exam.questions[exam.idx];
+    const total = exam.questions.length;
+    const answeredCount = Object.keys(exam.answers).length;
+    $('examCounter').textContent = `Domanda ${exam.idx + 1}/${total} (${answeredCount} date)`;
+    $('bottomStatus').textContent = `${exam.idx + 1} / ${total}`;
+    $('prevBtn').disabled = exam.idx === 0;
+    $('nextBtn').disabled = exam.idx === total - 1;
+    renderExamGrid();
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-badge">SEZ. ${q.section} · ${q.fileName.replace('.json','')}</span>
+        <button class="flag-btn ${exam.flagged[exam.idx] ? 'flagged' : ''}" id="flagBtn">
+          ${exam.flagged[exam.idx] ? '★ Contrassegnata' : '☆ Rivedi dopo'}
+        </button>
+      </div>
+      <div class="q-text">${formatRichText(q.question)}</div>
+      <div class="options" id="examOptions"></div>
+    `;
+
+    const optsWrap = card.querySelector('#examOptions');
+    q.order.forEach((origIdx, displayPos) => {
+      const op = q.options[origIdx];
+      const div = document.createElement('div');
+      div.className = 'opt' + (exam.answers[exam.idx] === origIdx ? ' selected' : '');
+      div.innerHTML = `
+        <div class="opt-letter">${String.fromCharCode(65 + displayPos)}</div>
+        <div class="opt-body"><div class="opt-txt">${formatRichText(op.text)}</div></div>
+      `;
+      div.addEventListener('click', () => {
+        exam.answers[exam.idx] = origIdx;
+        renderExamQuestion();
+      });
+      optsWrap.appendChild(div);
+    });
+
+    card.querySelector('#flagBtn').addEventListener('click', () => {
+      exam.flagged[exam.idx] = !exam.flagged[exam.idx];
+      renderExamQuestion();
+    });
+
+    $('examQuestionHost').innerHTML = '';
+    $('examQuestionHost').appendChild(card);
+  }
+
+  function finishExam(auto = false) {
+    if (!exam || exam.submitted) return;
+    const unanswered = exam.questions.length - Object.keys(exam.answers).length;
+    if (!auto && unanswered > 0) {
+      if (!confirm(`Hai ancora ${unanswered} domande senza risposta. Vuoi consegnare l'esame comunque?`)) return;
+    }
+
+    clearInterval(exam.timerId);
+    exam.submitted = true;
+    $('exam-active').classList.add('hidden');
+    $('exam-results').classList.remove('hidden');
+    bottomNav.classList.add('hidden');
+
+    let correctCount = 0;
+    const secStats = {};
+    const wrongInExam = [];
+
+    exam.questions.forEach((q, i) => {
+      const s = secStats[q.section] || (secStats[q.section] = { right: 0, total: 0 });
+      s.total++;
+      const chosen = exam.answers[i];
+      const isRight = chosen !== undefined && q.options[chosen] && q.options[chosen].correct;
+      if (isRight) {
+        correctCount++;
+        s.right++;
+        // If previously in mistakes, remove it
+        if (mistakes[q.id]) delete mistakes[q.id];
+      } else {
+        mistakes[q.id] = { chosen: chosen !== undefined ? chosen : -1, timestamp: Date.now() };
+        wrongInExam.push({ q, chosen, num: i + 1 });
+      }
+    });
+
+    saveJSON(STORAGE_MISTAKES, mistakes);
+    updateMistakeBadge();
+
+    const pct = Math.round((correctCount / exam.questions.length) * 100);
+    const passed = pct >= 70;
+    $('resHeadline').textContent = passed ? `Esame Superato! (${pct}%)` : `Non Superato (${pct}%)`;
+    $('resHeadline').style.color = passed ? 'var(--good)' : 'var(--bad)';
+    $('resSubline').textContent = auto
+      ? 'Tempo scaduto: esame consegnato automaticamente. Gli errori sono stati salvati nella sezione Errori.'
+      : 'Gli errori di questa simulazione sono stati aggiunti automaticamente alla sezione Errori per il ripasso.';
+
+    $('resStats').innerHTML = `
+      <div class="stat-box"><div class="stat-val good">${correctCount}</div><div class="stat-lbl">Corrette</div></div>
+      <div class="stat-box"><div class="stat-val bad">${exam.questions.length - correctCount}</div><div class="stat-lbl">Errate / Omesse</div></div>
+      <div class="stat-box"><div class="stat-val ${passed ? 'good' : 'bad'}">${pct}%</div><div class="stat-lbl">Punteggio (target ≥70%)</div></div>
+    `;
+
+    // Breakdown by section
+    const bd = $('resBreakdown');
+    bd.innerHTML = '';
+    Object.keys(secStats).map(Number).sort((a,b) => a - b).forEach(sec => {
+      const st = secStats[sec];
+      const spct = Math.round((st.right / st.total) * 100);
+      const color = spct >= 75 ? 'var(--good)' : spct >= 55 ? 'var(--amber)' : 'var(--bad)';
+      bd.innerHTML += `
+        <div class="sec-row">
+          <div class="sec-row-head">
+            <span>${SECTION_NAMES[sec]}</span>
+            <span style="font-family:var(--mono); color:${color};">${st.right}/${st.total} (${spct}%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${spct}%; background:${color};"></div></div>
+        </div>
+      `;
+    });
+
+    // Show wrong answers right below results
+    const rev = $('resReviewList');
+    rev.innerHTML = wrongInExam.length
+      ? `<h3 style="font-family:var(--serif); margin:20px 0 12px;">Errori di questa prova (${wrongInExam.length})</h3>`
+      : `<div class="panel"><p style="margin:0; color:var(--good);">Nessun errore in questa simulazione!</p></div>`;
+
+    wrongInExam.forEach(({ q, chosen, num }) => {
+      rev.appendChild(buildReviewCard(q, chosen, `Domanda #${num} · ${q.fileName.replace('.json','')}`, false));
+    });
+
+    window.scrollTo(0, 0);
+  }
+
+  $('startExamBtn').addEventListener('click', () => startExam(45, 90));
+  $('startQuickExamBtn').addEventListener('click', () => startExam(15, 30));
+  $('toggleGridBtn').addEventListener('click', () => $('examGridPanel').classList.toggle('hidden'));
+  $('submitExamBtn').addEventListener('click', () => finishExam(false));
+  $('newExamBtn').addEventListener('click', () => {
+    exam = null;
+    $('exam-results').classList.add('hidden');
+    $('exam-start').classList.remove('hidden');
+    renderHomeStats();
+  });
+  $('goMistakesBtn').addEventListener('click', () => switchView('mistakes'));
+
+  // ---------- STUDY MODE ----------
+  function applyStudyFilter(shuffleNow = false) {
+    const sec = $('studySectionFilter').value;
+    const term = $('studySearch').value.trim().toLowerCase();
+    studyFiltered = allQuestions.filter(q => {
+      if (sec !== 'all' && String(q.section) !== sec) return false;
+      if (!term) return true;
+      return q.question.toLowerCase().includes(term) ||
+             q.tags.some(t => String(t).toLowerCase().includes(term)) ||
+             q.options.some(o => o.text.toLowerCase().includes(term));
+    });
+    if (shuffleNow) studyFiltered = shuffle(studyFiltered);
+    studyIdx = 0;
+    renderStudyQuestion();
+  }
+
+  function renderStudyQuestion() {
+    const host = $('studyQuestionHost');
+    if (!studyFiltered.length) {
+      host.innerHTML = `<div class="panel"><p style="margin:0;">Nessuna domanda trovata con questi filtri.</p></div>`;
+      bottomNav.classList.add('hidden');
+      $('studyMeta').textContent = '0 risultati';
+      return;
+    }
+
+    bottomNav.classList.remove('hidden');
+    const q = studyFiltered[studyIdx];
+    const saved = studyProgress[q.id];
+    $('studyMeta').textContent = `Modalità Studio · Domanda ${studyIdx + 1} di ${studyFiltered.length} (${q.fileName})`;
+    $('bottomStatus').textContent = `${studyIdx + 1} / ${studyFiltered.length}`;
+    $('prevBtn').disabled = studyIdx === 0;
+    $('nextBtn').disabled = studyIdx === studyFiltered.length - 1;
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-badge">${q.fileName.replace('.json','')} · #${q.idxInFile}</span>
+        <div class="q-tags">${q.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+      <div class="q-text">${formatRichText(q.question)}</div>
+      <div class="options" id="studyOptions"></div>
+    `;
+
+    const optsWrap = card.querySelector('#studyOptions');
+    q.order.forEach((origIdx, displayPos) => {
+      const op = q.options[origIdx];
+      const div = document.createElement('div');
+      div.className = 'opt';
+      if (saved) {
+        div.classList.add('locked', 'show-expl');
+        if (op.correct) div.classList.add('correct');
+        else if (origIdx === saved.chosen) div.classList.add('incorrect');
+        else div.classList.add('dimmed');
+      }
+      div.innerHTML = `
+        <div class="opt-letter">${String.fromCharCode(65 + displayPos)}</div>
+        <div class="opt-body">
+          <div class="opt-txt">${formatRichText(op.text)}</div>
+          <div class="opt-expl">${formatRichText(op.expl)}</div>
+        </div>
+      `;
+      div.addEventListener('click', () => {
+        if (studyProgress[q.id]) return;
+        const isCorrect = op.correct;
+        studyProgress[q.id] = { chosen: origIdx, correct: isCorrect };
+        saveJSON(STORAGE_STUDY, studyProgress);
+
+        if (!isCorrect) {
+          mistakes[q.id] = { chosen: origIdx, timestamp: Date.now() };
+        } else if (mistakes[q.id]) {
+          delete mistakes[q.id];
+        }
+        saveJSON(STORAGE_MISTAKES, mistakes);
+        updateMistakeBadge();
+        renderStudyQuestion();
+      });
+      optsWrap.appendChild(div);
+    });
+
+    host.innerHTML = '';
+    host.appendChild(card);
+  }
+
+  $('studySectionFilter').addEventListener('change', () => applyStudyFilter(false));
+  $('studySearch').addEventListener('input', () => applyStudyFilter(false));
+  $('shuffleStudyBtn').addEventListener('click', () => applyStudyFilter(true));
+  $('resetStudyBtn').addEventListener('click', () => {
+    if (!confirm('Azzerare tutte le risposte salvate in modalità Studio?')) return;
+    studyProgress = {};
+    saveJSON(STORAGE_STUDY, studyProgress);
+    renderStudyQuestion();
+  });
+
+  // ---------- MISTAKES VIEW ----------
+  function buildReviewCard(q, chosenOrigIdx, badgeText, allowRemove = true) {
+    const wrap = document.createElement('div');
+    wrap.className = 'mistake-item';
+    wrap.innerHTML = `
+      <div class="q-header">
+        <span class="q-badge">${escapeHtml(badgeText)}</span>
+        <div class="q-tags">${q.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+      <div class="q-text">${formatRichText(q.question)}</div>
+      <div class="options"></div>
+      ${allowRemove ? `<div class="mistake-actions"><button class="btn btn-sm btn-good mark-ok-btn">✓ Segna come imparata</button></div>` : ''}
+    `;
+
+    const optsWrap = wrap.querySelector('.options');
+    q.options.forEach((op, oi) => {
+      const div = document.createElement('div');
+      div.className = 'opt locked show-expl';
+      if (op.correct) div.classList.add('correct');
+      else if (oi === chosenOrigIdx) div.classList.add('incorrect');
+      else div.classList.add('dimmed');
+
+      const tagLabel = op.correct
+        ? '<strong style="color:var(--good);">[CORRETTA]</strong> '
+        : (oi === chosenOrigIdx ? '<strong style="color:var(--bad);">[TUA RISPOSTA]</strong> ' : '');
+
+      div.innerHTML = `
+        <div class="opt-letter">${String.fromCharCode(65 + oi)}</div>
+        <div class="opt-body">
+          <div class="opt-txt">${tagLabel}${formatRichText(op.text)}</div>
+          <div class="opt-expl">${formatRichText(op.expl)}</div>
+        </div>
+      `;
+      optsWrap.appendChild(div);
+    });
+
+    if (allowRemove) {
+      wrap.querySelector('.mark-ok-btn').addEventListener('click', () => {
+        delete mistakes[q.id];
+        saveJSON(STORAGE_MISTAKES, mistakes);
+        updateMistakeBadge();
+        renderMistakesView();
+      });
+    }
+    return wrap;
+  }
+
+  function renderMistakesView() {
+    const list = $('mistakesList');
+    const items = Object.entries(mistakes)
+      .map(([id, info]) => ({ q: allQuestions.find(x => x.id === id), info }))
+      .filter(x => x.q)
+      .sort((a, b) => (b.info.timestamp || 0) - (a.info.timestamp || 0));
+
+    $('retryMistakesBtn').disabled = items.length === 0;
+    $('clearMistakesBtn').disabled = items.length === 0;
+
+    if (!items.length) {
+      list.innerHTML = `<div class="panel"><p style="margin:0; color:var(--good);">Ottimo! Non hai errori salvati da ripassare.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    items.forEach(({ q, info }) => {
+      const label = `Sez. ${q.section} · ${q.fileName.replace('.json','')} #${q.idxInFile}`;
+      list.appendChild(buildReviewCard(q, info.chosen, label, true));
+    });
+  }
+
+  $('retryMistakesBtn').addEventListener('click', () => {
+    const pool = Object.keys(mistakes)
+      .map(id => allQuestions.find(q => q.id === id))
+      .filter(Boolean);
+    if (!pool.length) return;
+    startExam(Math.min(45, pool.length), Math.max(10, pool.length * 2), pool);
+  });
+
+  $('clearMistakesBtn').addEventListener('click', () => {
+    if (!confirm('Svuotare l\'elenco di tutti gli errori salvati?')) return;
+    mistakes = {};
+    saveJSON(STORAGE_MISTAKES, mistakes);
+    updateMistakeBadge();
+    renderMistakesView();
+  });
+
+  // ---------- Shared Bottom Navigation ----------
+  $('prevBtn').addEventListener('click', () => {
+    if (activeView === 'exam' && exam && exam.idx > 0) {
+      exam.idx--; renderExamQuestion(); window.scrollTo(0, 0);
+    } else if (activeView === 'study' && studyIdx > 0) {
+      studyIdx--; renderStudyQuestion(); window.scrollTo(0, 0);
+    }
+  });
+  $('nextBtn').addEventListener('click', () => {
+    if (activeView === 'exam' && exam && exam.idx < exam.questions.length - 1) {
+      exam.idx++; renderExamQuestion(); window.scrollTo(0, 0);
+    } else if (activeView === 'study' && studyIdx < studyFiltered.length - 1) {
+      studyIdx++; renderStudyQuestion(); window.scrollTo(0, 0);
+    }
+  });
+
+  // Boot
+  autoLoadQuestions();
+})();
+</script>
+</body>
+</html>
